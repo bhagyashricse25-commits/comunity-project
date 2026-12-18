@@ -1,0 +1,18 @@
+body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)),
+              url("login-bg.jpg") center/cover no-repeat fixed, #dff0d8; }
+main { width: 100%; max-width: 440px; margin: 20px; padding: 28px 24px;
+  background: rgba(255,255,255,.92); border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+.form { display: grid; gap: 14px; margin: 20px 0; }
+label { display: grid; gap: 6px; font-weight: 600; }
+select, input { padding: 10px; border: 1px solid #b7c9aa; border-radius: 8px; font-size: 1rem; }
+button { padding: 12px; background: #2e7d32; color: #fff; border: 0; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+button:hover { background: #256528; }
+.tabs { display: flex; gap: 8px; margin: 16px 0; }
+.tabs button { flex: 1; background: #e3ecdc; color: #1b3a1d; }
+#msg { color: #b00020; margin-top: 12px; }
+[hidden] { display: none !important; }
+.switch { text-align: center; margin: 4px 0 0; }
+.switch a { color: #2e7d32; font-weight: 600; text-decoration: none; }

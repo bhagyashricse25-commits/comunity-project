@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Crop Recommender</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <main>
+    <h1 id="title">🌾 Login</h1>
+
+    <div class="tabs">
+      <button id="tabEmail">Email</button>
+      <button id="tabPhone">Phone</button>
+    </div>
+
+    <!-- Email -->
+    <div id="emailBox" class="form">
+      <input type="email" id="email" placeholder="Email">
+      <input type="password" id="password" placeholder="Password (min 6 chars)">
+      <input type="password" id="confirm" placeholder="Confirm password" hidden>
+      <button id="mainBtn">Login</button>
+      <p class="switch"><span id="switchText">New user?</span> <a href="#" id="switchLink">Sign up</a></p>
+    </div>
+
+    <!-- Phone -->
+    <div id="phoneBox" class="form" hidden>
+      <input type="tel" id="phone" placeholder="+91XXXXXXXXXX">
+      <button id="sendOtpBtn">Send OTP</button>
+      <input type="text" id="otp" placeholder="Enter OTP" hidden>
+      <button id="verifyBtn" hidden>Verify &amp; Continue</button>
+      <p class="switch">New numbers are registered automatically.</p>
+    </div>
+
+    <div id="recaptcha-container"></div>
+    <p id="msg"></p>
+  </main>
+
+  <script type="module">
+    import { emailLogin, emailSignUp, logout, setupRecaptcha, sendOtp, verifyOtp } from "./auth.js";
+
+    const $ = id => document.getElementById(id);
+    const msg = (t, ok = false) => {
+      $("msg").textContent = t;
+      $("msg").style.color = ok ? "#2e7d32" : "#b00020";
+    };
+    const goHome = () => location.href = "index.html";
+
+    function friendly(e) {
+      const map = {
+  "auth/email-already-in-use": "This email is already registered. Please log in.",
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/weak-password": "Password must be at least 6 characters.",
+  "auth/invalid-email": "Please enter a valid email.",
+  "auth/invalid-phone-number": "Enter the number like +919876543210.",
+  "auth/operation-not-allowed": "Phone sign-in is not enabled in Firebase.",
+  "auth/billing-not-enabled": "Real SMS needs the Firebase Blaze plan. Use a test phone number for now.",
+  "auth/too-many-requests": "Too many attempts. Wait a while or use a test number.",
+  "auth/captcha-check-failed": "reCAPTCHA failed. Refresh the page and try again.",
+  "auth/invalid-app-credential": "reCAPTCHA failed. Refresh the page and try again.",
+  "auth/invalid-verification-code": "Wrong OTP. Try again.",
+  "auth/code-expired": "OTP expired. Send a new one."
+};
+    }
+
+    // Email / Phone tabs
+    $("tabEmail").onclick = () => { $("emailBox").hidden = false; $("phoneBox").hidden = true; };
+    $("tabPhone").onclick = () => { $("emailBox").hidden = true; $("phoneBox").hidden = false; };
+
+    // Login <-> Sign up mode
+    let signupMode = false;
+    function setMode(signup) {
+      signupMode = signup;
+      $("title").textContent = signup ? "🌾 Sign Up" : "🌾 Login";
+      $("confirm").hidden = !signup;
+      $("mainBtn").textContent = signup ? "Create account" : "Login";
+      $("switchText").textContent = signup ? "Already have an account?" : "New user?";
+      $("switchLink").textContent = signup ? "Login" : "Sign up";
+      msg("");
+    }
+    $("switchLink").onclick = e => { e.preventDefault(); setMode(!signupMode); };
+
+    $("mainBtn").onclick = async () => {
+      const email = $("email").value.trim();
+      const pw = $("password").value;
+      try {
+        if (signupMode) {
+          if (pw !== $("confirm").value) return msg("Passwords do not match.");
+          await emailSignUp(email, pw);
+          await logout();                       // sign out so they log in fresh later
+          $("password").value = "";
+          $("confirm").value = "";
+          setMode(false);
+          msg("Account created! Please log in.", true);
+        } else {
+          await emailLogin(email, pw);
+          goHome();
+        }
+      } catch (e) { msg(friendly(e)); }
+    };
+
+// Phone OTP
+function resetCaptcha() {
+  try { window.recaptchaVerifier.clear(); } catch (e) {}
+  $("recaptcha-container").innerHTML = "";
+  setupRecaptcha("recaptcha-container");
+}
+setupRecaptcha("recaptcha-container");
+
+$("sendOtpBtn").onclick = async () => {
+  try {
+    await sendOtp($("phone").value.trim());
+    $("otp").hidden = false;
+    $("verifyBtn").hidden = false;
+    msg("OTP sent.", true);
+  } catch (e) {
+    console.error(e);
+    msg(friendly(e));
+    resetCaptcha();          // reCAPTCHA can't be reused after an error
+  }
+};
+
+$("verifyBtn").onclick = async () => {
+  try { await verifyOtp($("otp").value.trim()); goHome(); }
+  catch (e) { console.error(e); msg(friendly(e)); }
+};
+  </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriSmart | Smart Farming Tools</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="brand">
+      <span class="logo">🌿</span>
+      <div><strong>AgriSmart</strong><small>Grow Better, Harvest More</small></div>
+    </div>
+    <nav>
+  <select id="langSelect" data-no-i18n aria-label="Language">
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="kn">ಕನ್ನಡ</option>
+    <option value="te">తెలుగు</option>
+    <option value="ta">தமிழ்</option>
+  </select>
+  <button id="logoutBtn">Logout</button>
+</nav>
+  </header>
+
+  <!-- Banner shown on the tool pages (not on Home) -->
+  <section class="hero" hidden>
+    <button class="back-btn" data-go="home">← Home</button>
+    <h1 id="heroTitle">Crop Recommendation System</h1>
+    <p id="heroSub">Enter your soil and weather details to find the best crop for your farm.</p>
+  </section>
+
+  <!-- ===== 0. HOME ===== -->
+  <div id="home" class="panel">
+    <div class="home-wrap">
+
+      <div class="home-head">
+        <div class="home-bar">
+          <div class="menu-wrap">
+            <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+            <div id="menuList" class="menu-list" hidden>
+              <button data-go="crop">🌾 Crop Recommendation</button>
+              <button data-go="fert">🧪 Fertilizer Recommendation</button>
+              <button data-go="irri">💧 Irrigation Recommendation</button>
+              <button data-go="rot">🔄 Crop Rotation</button>
+            </div>
+          </div>
+          <button id="bellBtn" class="icon-btn" aria-label="Notifications">🔔</button>
+        </div>
+        <div class="home-hello">
+          <div>
+            <h1>Hello, Farmer!</h1>
+            <p>Let's grow together 🌱</p>
+          </div>
+          <div class="avatar">👨‍🌾</div>
+        </div>
+      </div>
+
+      <div class="weather" id="weatherCard" title="Tap to refresh the weather">
+        <div class="w-left">
+          <div class="w-icon" id="wIcon">☀️</div>
+          <div>
+            <div class="w-temp" id="wTemp">--°C</div>
+            <div class="w-desc" id="wDesc">Loading weather...</div>
+            <div class="w-place">📍 Your location</div>
+          </div>
+        </div>
+        <div class="w-right">
+          <div class="w-drop">💧</div>
+          <div>
+            <div class="w-label">Humidity</div>
+            <div class="w-hum" id="wHum">--%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner">
+        <div class="banner-text" id="bannerText">Healthy Crops<br>Happy Farmers</div>
+        <div class="dots" id="bannerDots"></div>
+      </div>
+
+      <h2 class="qa-title">Quick Access</h2>
+      <div class="quick">
+        <button class="tile" data-go="crop"><span class="t-icon">🌱</span>Crop Recommendation</button>
+        <button class="tile" data-go="fert"><span class="t-icon">🧪</span>Fertilizer Recommendation</button>
+        <button class="tile" data-go="irri"><span class="t-icon">💧</span>Irrigation Recommendation</button>
+        <button class="tile" data-go="rot"><span class="t-icon">🔄</span>Crop Rotation</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 1. CROP RECOMMENDATION ===== -->
+  <div id="crop" class="panel" hidden>
+    <div class="grid">
+
+      <section class="card">
+        <h2>🌱 Enter Your Details</h2>
+
+        <div class="scan">
+          <label>📄 Upload soil report (photo or screenshot)
+            <input type="file" id="reportFile" accept="image/*">
+          </label>
+          <button id="scanBtn" class="secondary" type="button">Scan &amp; Recommend</button>
+          <p id="scanMsg"></p>
+        </div>
+
+        <div class="fields">
+
+          <h3 class="group-title">Primary nutrients</h3>
+          <label>Organic Carbon (%)<input type="number" id="oc" step="0.01" placeholder="e.g. 0.6"></label>
+          <label>Nitrogen (N) kg/ha<input type="number" id="n" placeholder="e.g. 90"></label>
+          <label>Phosphorus (P) kg/ha<input type="number" id="p" placeholder="e.g. 42"></label>
+          <label>Potassium (K) kg/ha<input type="number" id="k" placeholder="e.g. 43"></label>
+          <label>Soil pH<input type="number" id="ph" step="0.1" placeholder="e.g. 6.5"></label>
+          <label>Electrical Conductivity (dS/m)<input type="number" id="ec" step="0.01" placeholder="e.g. 0.4"></label>
+
+          <!-- Always hidden. Only the report scan fills these -->
+          <div id="secondaryBox" class="subfields" hidden>
+            <label>Sulphur (ppm)<input type="number" id="s" step="0.1"></label>
+            <label>Zinc (ppm)<input type="number" id="zn" step="0.01"></label>
+            <label>Iron (ppm)<input type="number" id="fe" step="0.01"></label>
+            <label>Copper (ppm)<input type="number" id="cu" step="0.01"></label>
+            <label>Manganese (ppm)<input type="number" id="mn" step="0.01"></label>
+            <label>Boron (ppm)<input type="number" id="b" step="0.01"></label>
+          </div>
+
+          <!-- Always hidden. Filled automatically from the visitor's location -->
+         <div hidden>
+            <input type="number" id="temp">
+            <input type="number" id="humidity">
+            <input type="number" id="rainfall">
+          </div>
+
+        </div>
+
+        <button id="go" class="primary">🌿 Recommend Crop</button>
+      </section>
+
+      <section class="card result">
+        <h2>📊 Recommendation Result</h2>
+        <div id="results">
+          <p class="placeholder">Fill in your details and click "Recommend Crop".</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===== 2. FERTILIZER RECOMMENDATION ===== -->
+<div id="fert" class="panel" hidden>
+  <div class="grid">
+
+    <section class="card">
+      <h2>🧪 Fertilizer Details</h2>
+
+      <div class="fields two">
+        <label class="wide">Crop<select id="fCrop"></select></label>
+        <label>Field area<input type="number" id="fArea" min="0" step="0.1" placeholder="e.g. 2"></label>
+        <label>Area unit
+          <select id="fUnit">
+            <option value="acre">Acres</option>
+            <option value="ha">Hectares</option>
+          </select>
+        </label>
+        <label>Soil Type
+          <select id="fSoilType">
+            <option value="">e.g. Alluvial</option>
+            <option value="alluvial">Alluvial</option>
+            <option value="black">Black (Regur)</option>
+            <option value="red">Red</option>
+            <option value="laterite">Laterite</option>
+            <option value="sandy">Sandy / Desert</option>
+            <option value="mountain">Mountain / Forest</option>
+            <option value="saline">Saline / Alkaline</option>
+          </select>
+        </label>
+        <label>Soil Texture
+          <select id="fTexture">
+            <option value="">e.g. Loamy</option>
+            <option value="sandy">Sandy</option>
+            <option value="loamy">Loamy</option>
+            <option value="clayey">Clayey</option>
+            <option value="silty">Silty</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="scan">
+        <label>📄 Scan your soil report (photo or screenshot)
+          <input type="file" id="fReportFile" accept="image/*">
+        </label>
+        <button id="fScanBtn" class="secondary" type="button">Scan &amp; Get Fertilizer Plan</button>
+        <p id="fScanMsg"></p>
+        <details class="rawtext" id="fRaw" hidden>
+          <summary>Show text read from the report</summary>
+          <pre id="fScanText"></pre>
+        </details>
+      </div>
+
+      <button type="button" id="fManualToggle" class="or-line" aria-expanded="false">OR enter manually</button>
+
+      <div id="fManualBox" hidden>
+        <div class="fields">
+          <h3 class="group-title">Primary nutrients</h3>
+          <label>Organic Carbon (%)<input type="number" id="fOc" step="0.01" placeholder="e.g. 0.6"></label>
+          <label>Nitrogen (N) kg/ha<input type="number" id="fN" placeholder="e.g. 250"></label>
+          <label>Phosphorus (P) kg/ha<input type="number" id="fP" placeholder="e.g. 12"></label>
+          <label>Potassium (K) kg/ha<input type="number" id="fK" placeholder="e.g. 150"></label>
+          <label>Soil pH<input type="number" id="fPh" step="0.1" placeholder="e.g. 6.5"></label>
+          <label>Electrical Conductivity (dS/m)<input type="number" id="fEc" step="0.01" placeholder="e.g. 0.4"></label>
+
+          <h3 class="group-title">Secondary nutrients</h3>
+          <label>Sulphur (ppm)<input type="number" id="fS" step="0.1" placeholder="e.g. 12"></label>
+          <label>Zinc (ppm)<input type="number" id="fZn" step="0.01" placeholder="e.g. 0.7"></label>
+          <label>Iron (ppm)<input type="number" id="fFe" step="0.01" placeholder="e.g. 6"></label>
+          <label>Copper (ppm)<input type="number" id="fCu" step="0.01" placeholder="e.g. 0.3"></label>
+          <label>Manganese (ppm)<input type="number" id="fMn" step="0.01" placeholder="e.g. 2"></label>
+          <label>Boron (ppm)<input type="number" id="fB" step="0.01" placeholder="e.g. 0.6"></label>
+        </div>
+        <p class="hint">Leave a box empty if you do not have that value.</p>
+
+        <button id="fertGo" class="primary">🧪 Get Fertilizer Plan</button>
+      </div>
+    </section>
+
+    <section class="card result">
+      <h2>📋 Fertilizer Plan</h2>
+      <div id="fertResults">
+        <p class="placeholder">Choose your crop, enter the field area and click "Get Fertilizer Plan".</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+  <!-- ===== 3. IRRIGATION RECOMMENDATION ===== -->
+  <div id="irri" class="panel" hidden>
+    <div class="grid">
+
+      <section class="card">
+        <h2>💧 Field and Water Details</h2>
+
+        <div class="fields two">
+          <label class="wide">Crop name<select id="iCrop"></select></label>
+
+          <label>Soil type
+            <select id="iSoilType">
+              <option value="">e.g. Alluvial</option>
+              <option value="alluvial">Alluvial</option>
+              <option value="black">Black (Regur)</option>
+              <option value="red">Red</option>
+              <option value="laterite">Laterite</option>
+              <option value="sandy">Sandy / Desert</option>
+              <option value="mountain">Mountain / Forest</option>
+              <option value="saline">Saline / Alkaline</option>
+            </select>
+          </label>
+          <label>Soil texture
+            <select id="iTexture">
+              <option value="">e.g. Loamy</option>
+              <option value="sandy">Sandy</option>
+              <option value="loamy">Loamy</option>
+              <option value="clayey">Clayey</option>
+              <option value="silty">Silty</option>
+            </select>
+          </label>
+
+          <label>Land slope
+            <select id="iSlope">
+              <option value="flat">Flat / level (less than 1%)</option>
+              <option value="gentle">Gentle slope (1 to 3%)</option>
+              <option value="moderate">Moderate slope (3 to 8%)</option>
+              <option value="steep">Steep slope (more than 8%)</option>
+              <option value="uneven">Uneven / undulating</option>
+              <option value="terraced">Terraced</option>
+            </select>
+          </label>
+          <label>Water source
+            <select id="iSource">
+              <option value="canal">Canal</option>
+              <option value="river">River / stream</option>
+              <option value="openwell">Open well</option>
+              <option value="borewell">Borewell / tube well</option>
+              <option value="pond">Pond / farm pond / tank</option>
+              <option value="rain">Rainwater only</option>
+            </select>
+          </label>
+
+          <label>Water availability
+            <select id="iSupply">
+              <option value="adequate">Plenty of water all year</option>
+              <option value="limited">Limited water</option>
+              <option value="seasonal">Only in some months</option>
+            </select>
+          </label>
+          <label>Water quality
+            <select id="iQuality">
+              <option value="good">Good (clean)</option>
+              <option value="muddy">Muddy / silty</option>
+              <option value="salty">Salty</option>
+              <option value="iron">Hard or iron-rich</option>
+              <option value="algae">Dirty / has algae</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="irriGo" class="primary">💧 Get Irrigation Advice</button>
+      </section>
+
+      <section class="card result">
+        <h2>🚿 Irrigation Advice</h2>
+        <div id="irriResults">
+          <p class="placeholder">Choose your crop and field details, then click "Get Irrigation Advice".</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+ <!-- ===== 4. CROP ROTATION AND SOIL RECOVERY ===== -->
+<div id="rot" class="panel" hidden>
+  <div class="grid">
+
+    <section class="card">
+      <h2>🔄 Crop Rotation Details</h2>
+
+      <div class="fields two">
+  <label>Season of your crop
+    <select id="rSeason">
+      <option value="kharif">Kharif (June to October)</option>
+      <option value="rabi">Rabi (November to March)</option>
+      <option value="zaid">Zaid (March to June)</option>
+    </select>
+  </label>
+  <label>Year<input type="number" id="rYear" min="2000" max="2100" step="1"></label>
+  <label class="wide">Crop grown in that season<select id="rCrop"></select></label>
+  <label class="wide">Soil problem (optional)
+    <select id="rProblem">
+      <option value="none">No problem</option>
+      <option value="lown">Low nitrogen (tired soil)</option>
+      <option value="salty">Salty soil</option>
+      <option value="acid">Acidic soil</option>
+      <option value="lowom">Low organic matter</option>
+    </select>
+  </label>
+ <label class="wide">Plan length
+  <select id="rCount">
+    <option value="1">1 season</option>
+    <option value="2">2 seasons</option>
+    <option value="3">2 years</option>
+    <option value="5" selected>3 years</option>
+  </select>
+</label>
+
+      <button id="rotGo" class="primary">🔄 Get Rotation Plan</button>
+    </section>
+
+    <section class="card result">
+      <h2>🌱 Rotation and Soil Recovery</h2>
+      <div id="rotResults">
+        <p class="placeholder">Choose the season, year and crop, then click "Get Rotation Plan".</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+  <footer>
+    <strong>🌿 AgriSmart</strong>
+    <span>Supporting Farmers. Building a Sustainable Future.</span>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+
+   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="crops.js"></script>
+  <script src="script.js"></script>
+  <script src="scan.js"></script>
+  <script src="fertilizer.js"></script>
+  <script src="irrigation.js"></script>
+  <script src="rotation.js"></script>
+  <script src="manual.js"></script>
+  <script src="home.js"></script>
+  <script src="languages.js"></script>
+  <script src="lang.js"></script>
+
+  <script>
+    (function () {
+      var panels = document.querySelectorAll(".panel");
+      var hero = document.querySelector(".hero");
+
+      var info = {
+        crop: ["Crop Recommendation System", "Enter your soil and weather details to find the best crop for your farm."],
+        fert: ["Fertilizer Recommendation", "Enter your crop, field size and soil test values to get a fertilizer plan."],
+        irri: ["Irrigation Recommendation", "Tell us your crop, land shape and water source to find the best way to water your field."],
+        rot: ["Crop Rotation and Soil Recovery", "Tell us the crop you grew and the season. We suggest the next crops that help your soil recover."]
+      };
+
+      window.showPanel = function (name) {
+        panels.forEach(function (p) { p.hidden = p.id !== name; });
+        var isHome = name === "home";
+        hero.hidden = isHome;
+        if (!isHome && info[name]) {
+          document.getElementById("heroTitle").textContent = info[name][0];
+          document.getElementById("heroSub").textContent = info[name][1];
+        }
+        window.scrollTo(0, 0);
+      };
+
+      // Any button with data-go="..." opens that page
+      document.addEventListener("click", function (e) {
+        var go = e.target.closest("[data-go]");
+        if (go && !go.disabled) window.showPanel(go.dataset.go);
+      });
+
+      window.showPanel("home");
+    })();
+  </script>
+
+  <script type="module">
+    import { watchUser, logout } from "./auth.js";
+
+    watchUser(user => { if (!user) location.href = "login.html"; });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try { await logout(); }
+      catch (e) { console.error("Logout error:", e); }
+      location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
